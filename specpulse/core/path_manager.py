@@ -387,10 +387,15 @@ class PathManager:
                             f"Unexpected subdirectory in .{platform}/: {item.name}"
                         )
                     elif item.is_file() and not item.name.startswith('.'):
-                        # Only allow hidden files (like .gitkeep)
-                        violations.append(
-                            f"Unexpected file in .{platform}/ root: {item.name}"
-                        )
+                        # Allow known platform config files
+                        allowed_files = {
+                            'claude': ['settings.json', 'settings.local.json'],
+                            'cursor': ['rules'],
+                        }
+                        if item.name not in allowed_files.get(platform, []):
+                            violations.append(
+                                f"Unexpected file in .{platform}/ root: {item.name}"
+                            )
 
         return violations
 
